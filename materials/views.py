@@ -2,6 +2,7 @@ from rest_framework import generics, viewsets
 from rest_framework.exceptions import PermissionDenied
 
 from materials.models import Course, Lesson
+from materials.pagination import CustomPagination
 from materials.permissions import CoursePermission, LessonPermission
 from materials.serializers import CourseSerializer, LessonSerializer
 
@@ -10,6 +11,7 @@ class LessonListCreateAPIView(generics.ListCreateAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [LessonPermission]
+    pagination_class = CustomPagination
 
     def get_queryset(self):
         user = self.request.user
@@ -36,6 +38,7 @@ class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
     permission_classes = [CoursePermission]
+    pagination_class = CustomPagination
 
     def get_queryset(self):
         user = self.request.user
