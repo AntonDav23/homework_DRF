@@ -25,7 +25,8 @@ build-backend = "poetry.core.masonry.api"
 
 [dependency-groups]
 dev = [
-    "ruff (>=0.17.5,<0.18.0)"
+    "ruff (>=0.17.5,<0.18.0)",
+    "coverage (>=7.18.0,<8.0.0)"
 ]
 
 
@@ -37,3 +38,14 @@ exclude = ["**/migrations/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+
+[tool.coverage.run]
+omit = [
+    "*/tests.py",
+    "*/migrations/*",
+    "*/admin.py",
+    "*/apps.py",
+    "*/__init__.py",
+    "manage.py",
+]
