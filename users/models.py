@@ -119,6 +119,7 @@ class Payment(models.Model):
     PAYMENT_METHOD_CHOICES = [
         ("cash", "Наличные"),
         ("transfer", "Перевод на счет"),
+        ("stripe", "Stripe"),
     ]
 
     payment_method = models.CharField(
@@ -127,6 +128,33 @@ class Payment(models.Model):
         verbose_name="Способ оплаты",
     )
 
+    stripe_product_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="ID продукта Stripe",
+    )
+
+    stripe_price_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="ID цены Stripe",
+    )
+
+    stripe_session_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="ID сессии Stripe",
+    )
+
+    payment_url = models.URLField(
+        max_length=500,
+        blank=True,
+        null=True,
+        verbose_name="Ссылка на оплату",
+    )
 
 class Subscription(models.Model):
     user = models.ForeignKey(

@@ -6,12 +6,37 @@ from materials.pagination import CustomPagination
 from materials.permissions import CoursePermission, LessonPermission
 from materials.serializers import CourseSerializer, LessonSerializer
 
+from drf_yasg.utils import swagger_auto_schema
+
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [LessonPermission]
     pagination_class = CustomPagination
+
+    @swagger_auto_schema(
+        operation_description="Получение списка уроков. Модератор видит все курсы, обычный пользователь - уроки своих курсов.",
+        responses={
+            200: "Список уроков успешно получен",
+            401: "Пользователь не авторизован",
+            403: "Недостаточно прав",
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Создание нового урока. Урок можно создать только в собственном курсе.",
+        responses={
+            201: "Урок успешно создан",
+            400: "Ошибка валидации данных",
+            401: "Пользователь не авторизован",
+            403: "Нельзя создать урок в чужом курсе",
+        },
+    )
+    def post(self, request, *args, **kwargs):
+        return super().post(*args, **kwargs)
 
     def get_queryset(self):
         user = self.request.user
@@ -33,12 +58,133 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = LessonSerializer
     permission_classes = [LessonPermission]
 
+    @swagger_auto_schema(
+        operation_description="Получение информации о конкретном уроке.",
+        responses={
+            200: "Информация об уроке успешно получен",
+            401: "Пользователь не авторизован",
+            403: "Недостаточно прав",
+            404: "Урок не найден",
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Полное обновление информации об уроке.",
+        responses={
+            200: "Урок успешно обновлен",
+            400: "Ошибка валидации данных",
+            401: "Пользователь не авторизован",
+            403: "Недостаточно прав",
+            404: "Урок не найден",
+        },
+    )
+    def put(self, request, *args, **kwargs):
+        return super().put(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Частичное обновление информации об уроке.",
+        responses={
+            200: "Урок успешно обновлен",
+            400: "Ошибка валидации данных",
+            401: "Пользователь не авторизован",
+            403: "Недостаточно прав",
+            404: "Урок не найден",
+        },
+    )
+    def patch(self, request, *args, **kwargs):
+        return super().patch(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Удаление урока.",
+        responses={
+            204: "Урок успешно удален",
+            401: "Пользователь не авторизован",
+            403: "Недостаточно прав",
+            404: "Урок не найден",
+        },
+    )
+    def delete(self, request, *args, **kwargs):
+        return super().delete(*args, **kwargs)
+
 
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
     permission_classes = [CoursePermission]
     pagination_class = CustomPagination
+
+    @swagger_auto_schema(
+        operation_description="Получение списка курсов текущего пользователя. Модератор видит все курсы.",
+        responses={
+            200: "Список курсов успешно получен",
+            401: "Пользователь не авторизован",
+        },
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request,*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Создание нового курса. Владельцем курса становится текущий пользователь.",
+        responses={
+            201: "Курс успешно создан",
+            400: "Ошибка валидации данных",
+            401: "Пользователь не авторизован",
+            403: "Недостаточно прав создания курса",
+        },
+    )
+    def create(self, request, *args, **kwargs):
+        return super().create(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Получение информации о конкретном курсе.",
+        responses={
+            200: "Информация о курсе успешно получена",
+            404: "Курс не найден",
+            401: "Пользователь не авторизован",
+        },
+    )
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Полное обновление информации о конкретном курсе. Доступно владельцу курса",
+        responses={
+            200: "Курс успешно обновлен",
+            400: "Ошибка валидации данных",
+            404: "Курс не найден",
+            403: "Недостаточно прав",
+            401: "Пользователь не авторизован",
+        },
+    )
+    def update(self, request, *args, **kwargs):
+        return super().update(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Частичное обновление информации о курсе. Доступно владельцу курса",
+        responses={
+            200: "Курс успешно обновлен",
+            400: "Ошибка валидации данных",
+            404: "Курс не найден",
+            403: "Недостаточно прав",
+            401: "Пользователь не авторизован",
+        },
+    )
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(*args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_description="Удаление кура. Доступно владельцу курса",
+        responses={
+            204: "Курс успешно удален",
+            404: "Курс не найден",
+            403: "Недостаточно прав",
+            401: "Пользователь не авторизован",
+        },
+    )
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(*args, **kwargs)
 
     def get_queryset(self):
         user = self.request.user
