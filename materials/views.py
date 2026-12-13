@@ -1,3 +1,6 @@
+from datetime import timedelta
+from django.utils import timezone
+
 from rest_framework import generics, viewsets
 from rest_framework.exceptions import PermissionDenied
 
@@ -5,6 +8,7 @@ from materials.models import Course, Lesson
 from materials.pagination import CustomPagination
 from materials.permissions import CoursePermission, LessonPermission
 from materials.serializers import CourseSerializer, LessonSerializer
+from materials.tasks import send_course_update_email
 
 from drf_yasg.utils import swagger_auto_schema
 
@@ -24,7 +28,7 @@ class LessonListCreateAPIView(generics.ListCreateAPIView):
         },
     )
     def get(self, request, *args, **kwargs):
-        return super().get(*args, **kwargs)
+        return super().get(request,*args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Создание нового урока. Урок можно создать только в собственном курсе.",
@@ -36,7 +40,7 @@ class LessonListCreateAPIView(generics.ListCreateAPIView):
         },
     )
     def post(self, request, *args, **kwargs):
-        return super().post(*args, **kwargs)
+        return super().post(request,*args, **kwargs)
 
     def get_queryset(self):
         user = self.request.user
@@ -68,7 +72,7 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
         },
     )
     def get(self, request, *args, **kwargs):
-        return super().get(*args, **kwargs)
+        return super().get(request,*args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Полное обновление информации об уроке.",
@@ -81,7 +85,7 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
         },
     )
     def put(self, request, *args, **kwargs):
-        return super().put(*args, **kwargs)
+        return super().put(request,*args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Частичное обновление информации об уроке.",
@@ -94,7 +98,7 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
         },
     )
     def patch(self, request, *args, **kwargs):
-        return super().patch(*args, **kwargs)
+        return super().patch(request,*args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Удаление урока.",
@@ -106,7 +110,14 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
         },
     )
     def delete(self, request, *args, **kwargs):
-        return super().delete(*args, **kwargs)
+        return super().delete(request,*args, **kwargs)
+
+    def perform_update(self, serializer):
+        lesson = serializer.save()
+        course = lesson.course
+
+        if timezone.now() - course.updated_at > timedelta(hours=4):
+            send_course_update_email.delay(course.id)
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -135,7 +146,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         },
     )
     def create(self, request, *args, **kwargs):
-        return super().create(*args, **kwargs)
+        return super().create(request,*args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Получение информации о конкретном курсе.",
@@ -146,7 +157,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         },
     )
     def retrieve(self, request, *args, **kwargs):
-        return super().retrieve(*args, **kwargs)
+        return super().retrieve(request, *args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Полное обновление информации о конкретном курсе. Доступно владельцу курса",
@@ -159,7 +170,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         },
     )
     def update(self, request, *args, **kwargs):
-        return super().update(*args, **kwargs)
+        return super().update(request,*args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Частичное обновление информации о курсе. Доступно владельцу курса",
@@ -172,7 +183,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         },
     )
     def partial_update(self, request, *args, **kwargs):
-        return super().partial_update(*args, **kwargs)
+        return super().partial_update(request, *args, **kwargs)
 
     @swagger_auto_schema(
         operation_description="Удаление кура. Доступно владельцу курса",
@@ -184,7 +195,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         },
     )
     def destroy(self, request, *args, **kwargs):
-        return super().destroy(*args, **kwargs)
+        return super().destroy(request,*args, **kwargs)
 
     def get_queryset(self):
         user = self.request.user
@@ -195,3 +206,7 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def perform_update(self, serializer):
+        course = serializer.save()
+        send_course_update_email.delay(course.id)
