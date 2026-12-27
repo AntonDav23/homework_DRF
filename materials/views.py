@@ -1,6 +1,7 @@
 from datetime import timedelta
-from django.utils import timezone
 
+from django.utils import timezone
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework import generics, viewsets
 from rest_framework.exceptions import PermissionDenied
 
@@ -10,8 +11,6 @@ from materials.permissions import CoursePermission, LessonPermission
 from materials.serializers import CourseSerializer, LessonSerializer
 from materials.tasks import send_course_update_email
 
-from drf_yasg.utils import swagger_auto_schema
-
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
     queryset = Lesson.objects.all()
@@ -20,7 +19,10 @@ class LessonListCreateAPIView(generics.ListCreateAPIView):
     pagination_class = CustomPagination
 
     @swagger_auto_schema(
-        operation_description="Получение списка уроков. Модератор видит все курсы, обычный пользователь - уроки своих курсов.",
+        operation_description=(
+                "Получение списка уроков. Модератор видит все курсы, "
+                "обычный пользователь - уроки своих курсов."
+        ),
         responses={
             200: "Список уроков успешно получен",
             401: "Пользователь не авторизован",

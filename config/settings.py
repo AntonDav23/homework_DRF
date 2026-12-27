@@ -1,8 +1,8 @@
 import os
 from datetime import timedelta
 from pathlib import Path
-from celery.schedules import crontab
 
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent

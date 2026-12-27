@@ -1,6 +1,11 @@
 from django.urls import path
 
-from users.views import PaymentListCreateAPIView, UserListCreateAPIView, UserRetrieveUpdateDestroyAPIView, SubscriptionAPIView
+from users.views import (
+    PaymentListCreateAPIView,
+    SubscriptionAPIView,
+    UserListCreateAPIView,
+    UserRetrieveUpdateDestroyAPIView,
+)
 
 urlpatterns = [
     path("payments/", PaymentListCreateAPIView.as_view(), name="payments"),

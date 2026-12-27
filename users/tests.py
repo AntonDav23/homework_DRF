@@ -4,7 +4,6 @@ from rest_framework.test import APITestCase
 from materials.models import Course
 from users.models import Subscription
 
-
 User = get_user_model()
 
 class SubscriptionAPITestCase(APITestCase):
