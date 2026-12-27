@@ -59,3 +59,14 @@ jobs:
           DATABASE_HOST: localhost
           DATABASE_PORT: "5432"
         run: poetry run pytest
+  deploy:
+      name: Deploy to Yandex Cloud VM
+      needs: tests
+      runs-on: self-hosted
+
+      steps:
+        - name: Update application
+          run: |
+            cd ~/homework_DRF
+            git pull origin main
+            docker compose up -d --build web
