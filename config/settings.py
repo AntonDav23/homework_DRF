@@ -17,10 +17,14 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = True if os.getenv('DEBUG') == 'True' else False
 
 
-STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY')
 
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    '153.51.188.68',
+    'localhost',
+    '127.0.0.1',
+]
 
 
 INSTALLED_APPS = [
